@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help For All - ONG</title>
+    <style>
+        body { margin:0; font-family: Arial, sans-serif; background:#f4f6f9; color: #333; }
+        header { background: linear-gradient(135deg, #00c853, #009624); color:white; text-align:center; padding:60px 20px; }
+        .btn { background:#ff9800; color:white; border:none; padding:12px 18px; margin:5px; border-radius:6px; cursor:pointer; font-weight: bold; }
+        .section { padding:30px; text-align:center; }
+        .card { background:white; max-width:600px; margin:15px auto; padding:20px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+        input { width:80%; padding:12px; margin:8px; border-radius:6px; border:1px solid #ccc; font-size: 16px; }
+        .counter { font-size:32px; color:#009624; font-weight:bold; }
+        .don-list { text-align:left; max-width:500px; margin:20px auto; border-top: 1px solid #eee; padding-top: 10px; }
+        footer { background:#111; color:white; text-align:center; padding:20px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Help For All ❤️</h1>
+    <p>ONG d’aide sociale au Cameroun</p>
+    <button class="btn" onclick="scrollToDonate()">Faire un don maintenant</button>
+</header>
+
+<div class="section">
+    <div class="card">
+        <h2>Total des dons récoltés</h2>
+        <p class="counter" id="total">0 FCFA</p>
+    </div>
+</div>
+
+<div class="section" id="don">
+    <div class="card">
+        <h2>Faire un don ❤️</h2>
+        <input type="text" id="name" placeholder="Votre nom ou pseudo">
+        <input type="number" id="amount" placeholder="Montant en FCFA">
+        <br>
+        <button class="btn" onclick="donate()">Enregistrer mon don</button>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+        <h3>💰 Paiement direct (MTN MoMo) :</h3>
+        <p style="font-size: 20px;"><b>689266722</b></p>
+        <button class="btn" style="background: #2196F3;" onclick="copyNumber()">📋 Copier le numéro</button>
+    </div>
+</div>
+
+<div class="section">
+    <div class="card">
+        <h2>Derniers donateurs</h2>
+        <div id="donList" class="don-list"></div>
+    </div>
+</div>
+
+<footer><p>© 2026 Help For All ONG</p></footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCIkX59jewf6GAcf-22_EsFbHkd04JCC1s",
+        authDomain: "help-for-all-7962a.firebaseapp.com",
+        databaseURL: "https://help-for-all-7962a-default-rtdb.firebaseio.com",
+        projectId: "help-for-all-7962a",
+        storageBucket: "help-for-all-7962a.firebasestorage.app",
+        messagingSenderId: "700516337082",
+        appId: "1:700516337082:web:9459a89f5fba22d2f54983"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    db.ref('donations').on('value', (snapshot) => {
+        const data = snapshot.val();
+        let totalGlobal = 0;
+        let listeHtml = "";
+        if (data) {
+            const entries = Object.values(data);
+            entries.forEach(d => { totalGlobal += parseInt(d.amount || 0); });
+            entries.reverse().slice(0, 5).forEach(d => {
+                listeHtml += `<p>✅ <b>${d.name}</b> a donné <b>${d.amount} FCFA</b></p>`;
+            });
+        }
+        document.getElementById("total").innerText = totalGlobal.toLocaleString() + " FCFA";
+        document.getElementById("donList").innerHTML = listeHtml;
+    });
+
+    function donate() {
+        const name = document.getElementById("name").value;
+        const amount = document.getElementById("amount").value;
+        if (name && amount) {
+            db.ref('donations').push({ name: name, amount: amount, timestamp: Date.now() })
+            .then(() => { alert("Merci !"); document.getElementById("name").value = ""; document.getElementById("amount").value = ""; });
+        }
+    }
+
+    function scrollToDonate() { document.getElementById("don").scrollIntoView({ behavior: 'smooth' }); }
+    function copyNumber() { navigator.clipboard.writeText("689266722"); alert("Numéro copié !"); }
+</script>
+</body>
+</html>
